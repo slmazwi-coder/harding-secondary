@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import {
   completeStaffPasswordReset,
   getStaffLoginEmail,
@@ -24,6 +24,8 @@ export const AdminLogin = () => {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
+
+  const handleBackToHome = () => navigate('/');
 
   const handleSignIn = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -117,10 +119,20 @@ export const AdminLogin = () => {
   return (
     <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4">
       <div className="bg-gray-800 rounded-2xl shadow-2xl p-8 w-full max-w-md border border-gray-700">
+        <button
+          type="button"
+          onClick={handleBackToHome}
+          className="mb-6 inline-flex items-center gap-2 text-sm text-gray-300 hover:text-white transition-colors"
+        >
+          <ArrowLeft size={16} /> Back to Home
+        </button>
+
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-school-primary rounded-full flex items-center justify-center mx-auto mb-4">
-            <Lock className="text-white" size={28} />
-          </div>
+          <img
+            src="/Logo/logo.png"
+            alt="Harding Secondary School crest"
+            className="w-20 h-20 rounded-2xl object-cover shadow-lg bg-white mx-auto mb-4"
+          />
           <h1 className="text-2xl font-bold text-white">Staff Portal</h1>
           <p className="text-gray-400 text-sm mt-1">Harding Secondary School Administration</p>
         </div>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock, ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 
 export const StudentLogin = () => {
   const [studentNumber, setStudentNumber] = useState('');
@@ -31,13 +31,15 @@ export const StudentLogin = () => {
           onClick={() => navigate('/')}
           className="mb-6 inline-flex items-center gap-2 text-sm text-gray-300 hover:text-white transition-colors"
         >
-          <ArrowLeft size={16} /> Back to website
+          <ArrowLeft size={16} /> Back to Home
         </button>
 
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-school-primary rounded-full flex items-center justify-center mx-auto mb-4">
-            <Lock className="text-white" size={28} />
-          </div>
+          <img
+            src="/Logo/logo.png"
+            alt="Harding Secondary School crest"
+            className="w-20 h-20 rounded-2xl object-cover shadow-lg bg-white mx-auto mb-4"
+          />
           <h1 className="text-2xl font-bold text-white">Student Portal</h1>
           <p className="text-gray-400 text-sm mt-1">Harding Secondary School</p>
         </div>
