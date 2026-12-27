@@ -1,0 +1,2 @@
+[functions.staff-password-reset]
+verify_jwt = false

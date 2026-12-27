@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { logout } from './utils/storage';
+import { getSupabaseClient } from './utils/auth';
 import {
   Newspaper, Info, Trophy, FileText, Activity, Users, Phone, LogOut,
   LayoutDashboard, ShieldCheck, ArrowLeft, FolderUp, DollarSign, User,
@@ -24,9 +24,15 @@ const adminTabs = [
 export const AdminLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const [logoutError, setLogoutError] = React.useState('');
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    setLogoutError('');
+    const { error } = await getSupabaseClient().auth.signOut();
+    if (error) {
+      setLogoutError('Unable to sign out. Please try again.');
+      return;
+    }
     navigate('/admin/login');
   };
 
@@ -111,6 +117,7 @@ export const AdminLayout = () => {
       </nav>
 
       <main className="max-w-7xl mx-auto px-4 py-8">
+        {logoutError && <p role="alert" className="mb-4 text-sm text-red-400">{logoutError}</p>}
         <Outlet />
       </main>
     </div>

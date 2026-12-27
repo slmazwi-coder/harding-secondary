@@ -398,17 +398,6 @@ const defaultResults: Record<string, YearResults> = {
 export const getResultsByYear = (year: string) => getObject<YearResults | null>(`admin_results_${year}`, defaultResults[year] || null);
 export const setResultsByYear = (year: string, data: YearResults) => setObject(`admin_results_${year}`, data);
 
-// Auth
-export const isAuthenticated = () => localStorage.getItem('admin_auth') === 'true';
-export const login = (password: string): boolean => {
-  if (password === 'harding2026') {
-    localStorage.setItem('admin_auth', 'true');
-    return true;
-  }
-  return false;
-};
-export const logout = () => localStorage.removeItem('admin_auth');
-
 // Invoices
 export interface Invoice {
   id: string;
