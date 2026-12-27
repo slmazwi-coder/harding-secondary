@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import {
   completeStaffPasswordReset,
-  getStaffLoginEmail,
+  getAllowedStaffEmails,
   getSupabaseClient,
   isSupabaseConfigured,
+  isAllowedStaffEmail,
   startStaffPasswordReset,
 } from './utils/auth';
 
@@ -13,6 +14,7 @@ type LoginMode = 'sign-in' | 'reset';
 
 export const AdminLogin = () => {
   const [mode, setMode] = useState<LoginMode>('sign-in');
+  const [email, setEmail] = useState(() => getAllowedStaffEmails()[0] || '');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState('');
@@ -32,8 +34,7 @@ export const AdminLogin = () => {
     setError('');
     setMessage('');
 
-    const email = getStaffLoginEmail();
-    if (!isSupabaseConfigured() || !email) {
+    if (!isSupabaseConfigured() || !email || !isAllowedStaffEmail(email)) {
       setError('Staff authentication is not configured. Please contact the school office.');
       return;
     }
@@ -140,6 +141,22 @@ export const AdminLogin = () => {
         {mode === 'sign-in' ? (
           <form onSubmit={handleSignIn} className="space-y-6">
             <div>
+              <label htmlFor="staff-email" className="block text-sm font-medium text-gray-300 mb-2">
+                Staff email
+              </label>
+              <input
+                id="staff-email"
+                type="email"
+                value={email}
+                onChange={(event) => { setEmail(event.target.value); setError(''); }}
+                autoComplete="username"
+                required
+                className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-school-primary focus:border-transparent"
+                placeholder="Enter your staff email"
+                autoFocus
+              />
+            </div>
+            <div>
               <label htmlFor="staff-password" className="block text-sm font-medium text-gray-300 mb-2">
                 Password
               </label>
@@ -153,7 +170,6 @@ export const AdminLogin = () => {
                   required
                   className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-school-primary focus:border-transparent"
                   placeholder="Enter staff password"
-                  autoFocus
                 />
                 <button
                   type="button"

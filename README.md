@@ -25,13 +25,13 @@ The staff portal now authenticates with Supabase Auth. The password-reset flow s
 
 Before enabling staff sign-in:
 
-1. Create a Supabase project and a staff user in **Authentication → Users**. Set a strong initial password, then record that user's UUID and email.
+1. Create a Supabase project and invite each authorized staff member from **Authentication → Users**. Staff use their own named email/password accounts; do not share passwords. Record the designated OTP-reset account's UUID.
 2. Apply `supabase/migrations/20261227000000_staff_password_reset.sql` to the project.
 3. Create a Twilio Verify service configured for SMS.
 4. Configure these Supabase Edge Function secrets: `SUPABASE_SERVICE_ROLE_KEY`, `STAFF_AUTH_USER_ID`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID`, `PRINCIPAL_OTP_PHONE`, and `SITE_ORIGIN`. Use the principal's phone in E.164 format (for example, `+27635405901`) and set `SITE_ORIGIN` to the exact public website origin. Do not put service-role or Twilio secrets in frontend variables.
 5. Link the Supabase project, deploy the migration and function with the Supabase CLI, and deploy `staff-password-reset` as an Edge Function. The function limits OTP sends to one per minute and ten per day; configure Twilio Verify's own fraud and rate protections as well.
-6. Add the public build settings `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_STAFF_LOGIN_EMAIL` to the GitHub Actions repository secrets. The anon key is public; the other backend credentials are not.
+6. Add the public build settings `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and comma-separated `VITE_STAFF_LOGIN_EMAILS` to the GitHub Actions repository secrets. Include only authorized staff emails, including the support account email. The anon key and email allowlist are included in the public frontend build; service-role and Twilio credentials must remain backend-only.
 
 The staff portal fails closed until those settings and the Auth account exist. The old browser-embedded shared staff password has been removed. Student password accounts are not enabled yet: the student roster database and a trusted enrollment/recovery process must be in place before the student portal can validate or change student passwords.
 
-This update replaces staff sign-in and adds OTP password reset; it does not migrate the site's existing `localStorage`-backed admin content into Supabase. That content is still browser-local and must be moved behind server-side authorization before treating it as shared, protected staff data.
+This update replaces staff sign-in and adds OTP password reset for the configured staff Auth user; additional staff accounts can sign in individually. To create a support account, invite the support user's email in the Supabase project's **Authentication → Users** dashboard, then include it alongside the existing authorized staff email(s) in `VITE_STAFF_LOGIN_EMAILS` and redeploy. The existing OTP reset endpoint still targets the single account selected by `STAFF_AUTH_USER_ID`. The frontend email allowlist is a UI gate, not server-enforced authorization. This does not migrate the site's existing `localStorage`-backed admin content into Supabase. That content is still browser-local and must be moved behind server-side authorization before treating it as shared, protected staff data.

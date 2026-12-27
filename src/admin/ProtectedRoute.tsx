@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { getSupabaseClient, isSupabaseConfigured } from './utils/auth';
+import { getSupabaseClient, isAllowedStaffEmail, isSupabaseConfigured } from './utils/auth';
 
 type AuthState = 'loading' | 'authenticated' | 'unauthenticated';
 
@@ -16,11 +16,17 @@ export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     let active = true;
     const supabase = getSupabaseClient();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) setAuthState(session ? 'authenticated' : 'unauthenticated');
+      if (active) {
+        setAuthState(session && isAllowedStaffEmail(session.user.email) ? 'authenticated' : 'unauthenticated');
+      }
     });
 
     supabase.auth.getSession().then(({ data, error }) => {
-      if (active) setAuthState(!error && data.session ? 'authenticated' : 'unauthenticated');
+      if (active) {
+        setAuthState(!error && data.session && isAllowedStaffEmail(data.session.user.email)
+          ? 'authenticated'
+          : 'unauthenticated');
+      }
     });
 
     return () => {

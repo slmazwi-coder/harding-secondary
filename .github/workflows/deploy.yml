@@ -30,7 +30,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_STAFF_LOGIN_EMAIL: ${{ secrets.VITE_STAFF_LOGIN_EMAIL }}
+          VITE_STAFF_LOGIN_EMAILS: ${{ secrets.VITE_STAFF_LOGIN_EMAILS || secrets.VITE_STAFF_LOGIN_EMAIL }}
 
       - name: Deploy to public_html
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0

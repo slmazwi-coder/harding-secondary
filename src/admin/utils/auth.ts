@@ -8,7 +8,18 @@ const getPublicConfig = () => {
 
 export const isSupabaseConfigured = () => getPublicConfig() !== null;
 
-export const getStaffLoginEmail = () => import.meta.env.VITE_STAFF_LOGIN_EMAIL?.trim() || '';
+export const getAllowedStaffEmails = (): string[] => {
+  const configuredEmails = import.meta.env.VITE_STAFF_LOGIN_EMAILS
+    || import.meta.env.VITE_STAFF_LOGIN_EMAIL
+    || '';
+  return configuredEmails
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+};
+
+export const isAllowedStaffEmail = (email: string | undefined) =>
+  Boolean(email && getAllowedStaffEmails().includes(email.trim().toLowerCase()));
 
 let client: SupabaseClient | undefined;
 
