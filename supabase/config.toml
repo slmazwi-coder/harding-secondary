@@ -1,2 +1,8 @@
+[auth]
+site_url = "https://hardingsecondary.co.za"
+additional_redirect_urls = [
+  "https://hardingsecondary.co.za",
+]
+
 [functions.staff-password-reset]
 verify_jwt = false
