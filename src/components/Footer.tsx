@@ -68,7 +68,11 @@ export const Footer = () => {
         
         <div className="border-t border-white/10 pt-8 text-center text-green-100 text-sm">
           <p>© {new Date().getFullYear()} Harding Secondary School. All Rights Reserved. | Porro Pergite — Ever Forward</p>
-          <Link to="/admin/login" className="text-green-200/30 hover:text-green-100/60 text-xs mt-2 inline-block transition-colors">Staff Portal</Link>
+          <div className="mt-3 flex flex-wrap justify-center items-center gap-x-5 gap-y-2">
+            <Link to="/popia" className="text-green-100/80 hover:text-white transition-colors">POPIA &amp; Privacy Policy</Link>
+            <Link to="/terms" className="text-green-100/80 hover:text-white transition-colors">Terms &amp; Conditions</Link>
+            <Link to="/admin/login" className="text-green-200/50 hover:text-green-100 text-xs transition-colors">Staff Portal</Link>
+          </div>
         </div>
       </div>
     </footer>

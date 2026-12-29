@@ -19,6 +19,7 @@ import { StudentLogin } from './pages/StudentLogin';
 import { StudentPortal } from './pages/StudentPortal';
 import { SchoolFees } from './pages/SchoolFees';
 import { SchoolPolicy } from './pages/SchoolPolicy';
+import { LegalPage } from './pages/Legal';
 import { Chatbot } from './components/Chatbot';
 
 // Admin imports
@@ -68,6 +69,10 @@ export default function App() {
         <Route path="/school-fees" element={<><Navbar /><main className="flex-grow"><SchoolFees /></main><Footer /></>} />
         <Route path="/payment" element={<><Navbar /><main className="flex-grow"><Payment /></main><Footer /></>} />
         <Route path="/school-policy" element={<><Navbar /><main className="flex-grow"><SchoolPolicy /></main><Footer /></>} />
+        <Route path="/popia" element={<><Navbar /><main className="flex-grow"><LegalPage page="popia" /></main><Footer /></>} />
+        <Route path="/privacy-policy" element={<Navigate to="/popia" replace />} />
+        <Route path="/terms" element={<><Navbar /><main className="flex-grow"><LegalPage page="terms" /></main><Footer /></>} />
+        <Route path="/terms-and-conditions" element={<Navigate to="/terms" replace />} />
 
         {/* Student portal routes */}
         <Route path="/student/login" element={<StudentLogin />} />
