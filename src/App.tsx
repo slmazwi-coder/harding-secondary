@@ -37,6 +37,9 @@ import { ContactEditor } from './admin/editors/ContactEditor';
 import { StaffEditor } from './admin/editors/StaffEditor';
 import { PaymentsEditor } from './admin/editors/PaymentsEditor';
 import { StudentDocsEditor } from './admin/editors/StudentDocsEditor';
+import { PolicyEditor } from './admin/editors/PolicyEditor';
+import { AdmissionsEditor } from './admin/editors/AdmissionsEditor';
+import { SiteContentEditor } from './admin/editors/SiteContentEditor';
 
 const HomePage = () => (
   <>
@@ -85,6 +88,9 @@ export default function App() {
           <Route path="payments" element={<PaymentsEditor />} />
           <Route path="student-documents" element={<StudentDocsEditor />} />
           <Route path="contact" element={<ContactEditor />} />
+          <Route path="admissions" element={<AdmissionsEditor />} />
+          <Route path="site-content" element={<SiteContentEditor />} />
+          <Route path="policy" element={<PolicyEditor />} />
         </Route>
       </Routes>
       <Chatbot />

@@ -1,30 +1,16 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, CheckCircle, AlertCircle, FileText, MapPin, Phone, Mail } from 'lucide-react';
-import { getContact } from '../admin/utils/storage';
-
-const ageLimits = [
-  { grade: 'Grade 8', age: 14 },
-  { grade: 'Grade 9', age: 15 },
-  { grade: 'Grade 10', age: 16 },
-  { grade: 'Grade 11', age: 17 },
-  { grade: 'Grade 12', age: 18 },
-];
-
-const requiredDocuments = [
-  'Learner portfolio from previous school',
-  'Previous school report, including transfer letter',
-  'Conduct record',
-  'Medical history / health form',
-  'Proof of residence',
-  'Salary advice of both parents',
-  'Three months\' bank statements',
-  'Unabridged birth certificate(s)',
-];
+import { getAdmissions, getContact, type AdmissionsInfo } from '../admin/utils/storage';
 
 export const Admissions = () => {
+  const [data, setData] = useState<AdmissionsInfo>(getAdmissions());
   const contact = getContact();
+
+  useEffect(() => {
+    setData(getAdmissions());
+  }, []);
 
   return (
     <div className="py-16 bg-gray-50">
@@ -33,9 +19,9 @@ export const Admissions = () => {
 
         <div className="bg-white rounded-3xl shadow-xl overflow-hidden">
           <div className="bg-school-primary p-8 text-white">
-            <h2 className="text-2xl font-bold mb-2">Applications for the 2027 Academic Year</h2>
+            <h2 className="text-2xl font-bold mb-2">{data.headline}</h2>
             <p className="text-green-100">
-              Harding Secondary School accepts applications for Grade 8. Applications for Grades 9 and 10 will be considered where space is available.
+              {data.introduction}
             </p>
           </div>
 
@@ -48,11 +34,11 @@ export const Admissions = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-green-50 rounded-2xl p-6 border-l-4 border-school-primary">
                   <p className="text-sm font-bold uppercase tracking-wider text-gray-500">Applications open</p>
-                  <p className="text-3xl font-black text-school-primary mt-1">1 April</p>
+                  <p className="text-3xl font-black text-school-primary mt-1">{data.openDate}</p>
                 </motion.div>
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-yellow-50 rounded-2xl p-6 border-l-4 border-yellow-500">
                   <p className="text-sm font-bold uppercase tracking-wider text-gray-500">Applications close</p>
-                  <p className="text-3xl font-black text-yellow-700 mt-1">30 September</p>
+                  <p className="text-3xl font-black text-yellow-700 mt-1">{data.closeDate}</p>
                 </motion.div>
               </div>
             </section>
@@ -63,7 +49,7 @@ export const Admissions = () => {
               <div className="text-sm text-yellow-900 space-y-2">
                 <p className="font-bold text-base">Online applications are not available.</p>
                 <p>
-                  Application forms must be collected from, and returned in hard copy to, the school office at {contact.address}
+                  {data.officeInstructions} School office: {contact.address}
                   {' '}({contact.monThu}, Monday to Friday). Incomplete applications will not be processed.
                 </p>
               </div>
@@ -73,7 +59,7 @@ export const Admissions = () => {
             <section>
               <h3 className="text-xl font-bold text-school-primary border-b pb-2 mb-6">Maximum Age per Grade</h3>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-                {ageLimits.map(a => (
+                {data.ageLimits.map(a => (
                   <div key={a.grade} className="bg-gray-50 rounded-2xl p-4 text-center border border-gray-100">
                     <p className="text-xs font-bold uppercase tracking-wider text-gray-500">{a.grade}</p>
                     <p className="text-3xl font-black text-gray-900 mt-1">{a.age}</p>
@@ -89,8 +75,8 @@ export const Admissions = () => {
                 <FileText size={22} /> Admission Criteria &amp; Required Documents
               </h3>
               <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {requiredDocuments.map(doc => (
-                  <li key={doc} className="flex items-start gap-3 bg-gray-50 rounded-xl p-4 border border-gray-100">
+                {data.requiredDocuments.map((doc, index) => (
+                  <li key={`${index}-${doc}`} className="flex items-start gap-3 bg-gray-50 rounded-xl p-4 border border-gray-100">
                     <CheckCircle size={20} className="text-school-primary shrink-0 mt-0.5" />
                     <span className="text-gray-700">{doc}</span>
                   </li>

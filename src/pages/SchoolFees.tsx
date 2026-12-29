@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { CreditCard, ShieldCheck, Download, Printer, Upload, CheckCircle2, User, Building, Info, FileCheck, ArrowRight } from 'lucide-react';
-import { generateId, setInvoices, getInvoices, type Invoice } from '../admin/utils/storage';
+import { generateId, setInvoices, getInvoices, getSiteContent, type Invoice } from '../admin/utils/storage';
 
 export const SchoolFees = () => {
+  const siteContent = getSiteContent();
   const [formData, setFormData] = useState({
     studentName: '',
     studentGrade: '8',
@@ -74,23 +75,23 @@ export const SchoolFees = () => {
               <div className="space-y-4">
                 <div className="pb-4 border-b border-gray-200">
                   <p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Account Holder</p>
-                  <p className="font-bold text-gray-800">HARDING SECONDARY SCHOOL</p>
+                  <p className="font-bold text-gray-800">{siteContent.payments.schoolAccountHolder}</p>
                 </div>
                 <div className="pb-4 border-b border-gray-200">
                   <p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Bank</p>
-                  <p className="font-bold text-gray-800">First National Bank (FNB)</p>
+                  <p className="font-bold text-gray-800">{siteContent.payments.bankName}</p>
                 </div>
                 <div className="pb-4 border-b border-gray-200">
                   <p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Account Number</p>
-                  <p className="font-bold text-school-primary text-xl">5240 4909 304</p>
+                  <p className="font-bold text-school-primary text-xl">{siteContent.payments.schoolAccountNumber}</p>
                 </div>
                 <div className="pb-4 border-b border-gray-200">
                   <p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Branch Code</p>
-                  <p className="font-bold text-gray-800">220123</p>
+                  <p className="font-bold text-gray-800">{siteContent.payments.branchCode}</p>
                 </div>
                 <div>
                   <p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Reference</p>
-                  <p className="font-bold text-school-primary italic">CHILD’S NAME</p>
+                  <p className="font-bold text-school-primary italic">{siteContent.payments.reference}</p>
                 </div>
               </div>
             </section>
@@ -100,23 +101,23 @@ export const SchoolFees = () => {
               <div className="space-y-4">
                 <div className="pb-4 border-b border-gray-200">
                   <p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Account Holder</p>
-                  <p className="font-bold text-gray-800">HARDING SECONDARY HOSTEL</p>
+                  <p className="font-bold text-gray-800">{siteContent.payments.hostelAccountHolder}</p>
                 </div>
                 <div className="pb-4 border-b border-gray-200">
                   <p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Bank</p>
-                  <p className="font-bold text-gray-800">First National Bank (FNB)</p>
+                  <p className="font-bold text-gray-800">{siteContent.payments.bankName}</p>
                 </div>
                 <div className="pb-4 border-b border-gray-200">
                   <p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Account Number</p>
-                  <p className="font-bold text-school-primary text-xl">5240 1044 971</p>
+                  <p className="font-bold text-school-primary text-xl">{siteContent.payments.hostelAccountNumber}</p>
                 </div>
                 <div className="pb-4 border-b border-gray-200">
                   <p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Branch Code</p>
-                  <p className="font-bold text-gray-800">220123</p>
+                  <p className="font-bold text-gray-800">{siteContent.payments.branchCode}</p>
                 </div>
                 <div>
                   <p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Reference</p>
-                  <p className="font-bold text-school-primary italic">CHILD’S NAME</p>
+                  <p className="font-bold text-school-primary italic">{siteContent.payments.reference}</p>
                 </div>
               </div>
             </section>
@@ -125,11 +126,8 @@ export const SchoolFees = () => {
                <h3 className="font-black mb-4 uppercase tracking-tighter flex items-center gap-2">
                  <Info size={18} className="text-school-primary" /> Payment Process
                </h3>
-               <ol className="text-sm text-gray-600 space-y-4 list-decimal pl-4 font-medium">
-                  <li>Generate an official invoice using the form.</li>
-                  <li>Make payment via EFT using the generated Reference.</li>
-                  <li>Upload your Proof of Payment (POP) below.</li>
-                  <li>Admin will verify the payment within 48 hours.</li>
+              <ol className="text-sm text-gray-600 space-y-4 list-decimal pl-4 font-medium">
+                {siteContent.payments.steps.map((step, index) => <li key={`${step}-${index}`}>{step}</li>)}
                </ol>
             </section>
           </div>

@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Bell, Calendar, Info, Megaphone, ArrowRight } from 'lucide-react';
-import { getNews, type NewsItem } from '../admin/utils/storage';
+import { getNews, getSiteContent, type NewsItem } from '../admin/utils/storage';
 
 const PRIMARY = '#0B7C5C';
 const ACCENT = '#F5C518';
 
 export const News = () => {
   const [notices, setNotices] = useState<NewsItem[]>(getNews());
+  const content = getSiteContent();
 
   useEffect(() => {
     setNotices(getNews());
@@ -36,12 +37,12 @@ export const News = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="text-sm font-black uppercase tracking-widest" style={{ color: PRIMARY }}>Notice</div>
                   <span className="px-2 py-1 rounded-full text-xs font-bold bg-white border border-school-primary text-gray-700">
-                    2027
+                    {content.admissions.year}
                   </span>
                 </div>
-                <h3 className="text-xl font-extrabold text-gray-900 mt-2">2027 Admissions are open</h3>
+                <h3 className="text-xl font-extrabold text-gray-900 mt-2">{content.home.admissionsTitle}</h3>
                 <p className="text-gray-700 mt-1">
-                  Grade 8 applications for the <span className="font-bold">2027</span> academic year are open. Apply online or download the form.
+                  {content.home.admissionsBody}
                 </p>
                 <a href="/admissions" className="mt-4 inline-flex items-center gap-2 font-bold" style={{ color: PRIMARY }}>
                   Apply now <ArrowRight size={18} />
@@ -60,9 +61,9 @@ export const News = () => {
                     School
                   </span>
                 </div>
-                <h3 className="text-xl font-extrabold text-gray-900 mt-2">School Fees and Hostel Information</h3>
+                <h3 className="text-xl font-extrabold text-gray-900 mt-2">{content.home.feesTitle}</h3>
                 <p className="text-gray-700 mt-1">
-                  School fees for 2026 are R3 000 per annum. The registration fee of R1 500 must be paid before 31 December 2025.
+                  {content.home.feesBody}
                 </p>
                 <a href="/school-fees" className="mt-4 inline-flex items-center gap-2 font-bold" style={{ color: PRIMARY }}>
                   View fees <ArrowRight size={18} />

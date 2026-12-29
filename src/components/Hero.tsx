@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { getSiteContent } from '../admin/utils/storage';
 
 const slides = [
   { url: '/Hero/hero1.jpg', caption: 'Excellence in Education' },
@@ -26,7 +27,7 @@ export const Hero = () => {
   const next = () => setCurrentIndex((prev) => (prev + 1) % slides.length);
   const prev = () => setCurrentIndex((prev) => (prev - 1 + slides.length) % slides.length);
 
-  const slide = slides[currentIndex];
+  const slide = { ...slides[currentIndex], caption: getSiteContent().heroCaptions[currentIndex] || slides[currentIndex].caption };
 
   return (
     <div className="relative h-[650px] w-full overflow-hidden bg-black">

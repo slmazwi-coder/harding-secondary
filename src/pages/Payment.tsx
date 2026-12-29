@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { CreditCard, CheckCircle, Upload, Building, Info, ArrowLeft } from 'lucide-react';
-import { getInvoices, setInvoices, generateId, type Invoice } from '../admin/utils/storage';
+import { getInvoices, setInvoices, generateId, getSiteContent, type Invoice } from '../admin/utils/storage';
 import { useNavigate } from 'react-router-dom';
 
 export const Payment = () => {
   const navigate = useNavigate();
+  const siteContent = getSiteContent();
   const [submitted, setSubmitted] = useState(false);
   const [paymentId, setPaymentId] = useState('');
   const [form, setForm] = useState({
@@ -76,11 +77,11 @@ export const Payment = () => {
             <h2 className="text-3xl font-bold text-gray-900 mb-2">Payment Recorded</h2>
             <p className="text-gray-600 mb-6">Thank you. Your payment reference is <span className="font-bold text-school-primary">{paymentId}</span>. The finance office will verify it within 48 hours.</p>
             <div className="bg-green-50 rounded-2xl p-6 text-left mb-6 text-sm text-gray-700">
-              <p className="mb-2"><strong>Bank:</strong> First National Bank (FNB)</p>
-              <p className="mb-2"><strong>Account Holder:</strong> HARDING SECONDARY SCHOOL</p>
-              <p className="mb-2"><strong>Account Number:</strong> 5240 4909 304</p>
-              <p className="mb-2"><strong>Branch Code:</strong> 220123</p>
-              <p><strong>Reference:</strong> CHILD'S NAME</p>
+              <p className="mb-2"><strong>Bank:</strong> {siteContent.payments.bankName}</p>
+              <p className="mb-2"><strong>Account Holder:</strong> {siteContent.payments.schoolAccountHolder}</p>
+              <p className="mb-2"><strong>Account Number:</strong> {siteContent.payments.schoolAccountNumber}</p>
+              <p className="mb-2"><strong>Branch Code:</strong> {siteContent.payments.branchCode}</p>
+              <p><strong>Reference:</strong> {siteContent.payments.reference}</p>
             </div>
             <button onClick={() => navigate('/')} className="btn-primary w-full">Back to Home</button>
           </motion.div>
@@ -90,21 +91,18 @@ export const Payment = () => {
               <section className="bg-green-50/50 text-gray-900 p-8 rounded-[2.5rem] border border-green-100 border-l-8 border-l-school-primary shadow-xl">
                 <h2 className="text-2xl font-black mb-6 uppercase tracking-tighter text-school-primary flex items-center gap-2"><Building size={24} /> Bank Details</h2>
                 <div className="space-y-4 text-sm">
-                  <div className="pb-4 border-b border-gray-200"><p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Account Holder</p><p className="font-bold text-gray-800">HARDING SECONDARY SCHOOL</p></div>
-                  <div className="pb-4 border-b border-gray-200"><p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Bank</p><p className="font-bold text-gray-800">First National Bank (FNB)</p></div>
-                  <div className="pb-4 border-b border-gray-200"><p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Account Number</p><p className="font-bold text-school-primary text-xl">5240 4909 304</p></div>
-                  <div className="pb-4 border-b border-gray-200"><p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Branch Code</p><p className="font-bold text-gray-800">220123</p></div>
-                  <div><p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Reference</p><p className="font-bold text-school-primary italic">CHILD'S NAME</p></div>
+                  <div className="pb-4 border-b border-gray-200"><p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Account Holder</p><p className="font-bold text-gray-800">{siteContent.payments.schoolAccountHolder}</p></div>
+                  <div className="pb-4 border-b border-gray-200"><p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Bank</p><p className="font-bold text-gray-800">{siteContent.payments.bankName}</p></div>
+                  <div className="pb-4 border-b border-gray-200"><p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Account Number</p><p className="font-bold text-school-primary text-xl">{siteContent.payments.schoolAccountNumber}</p></div>
+                  <div className="pb-4 border-b border-gray-200"><p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Branch Code</p><p className="font-bold text-gray-800">{siteContent.payments.branchCode}</p></div>
+                  <div><p className="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-1">Reference</p><p className="font-bold text-school-primary italic">{siteContent.payments.reference}</p></div>
                 </div>
               </section>
 
               <section className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
                 <h3 className="font-black mb-4 uppercase tracking-tighter flex items-center gap-2"><Info size={18} className="text-school-primary" /> How to pay</h3>
                 <ol className="text-sm text-gray-600 space-y-4 list-decimal pl-4 font-medium">
-                  <li>Fill in the payment form and choose your method.</li>
-                  <li>For EFT, use the bank details on the left.</li>
-                  <li>Upload your Proof of Payment (POP).</li>
-                  <li>Submit and wait for finance to confirm within 48 hours.</li>
+                  {siteContent.payments.steps.map((step, index) => <li key={`${step}-${index}`}>{step}</li>)}
                 </ol>
               </section>
             </div>

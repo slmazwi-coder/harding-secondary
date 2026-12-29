@@ -1,8 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, Facebook } from 'lucide-react';
+import { getContact } from '../admin/utils/storage';
 
 export const Footer = () => {
+  const contact = getContact();
+
   return (
     <footer className="bg-school-primary text-white pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -22,15 +25,15 @@ export const Footer = () => {
             <ul className="space-y-4 text-green-100">
               <li className="flex items-start gap-3">
                 <MapPin className="shrink-0 mt-1" size={18} />
-                <span>1 Kirk Street, Harding, 4680</span>
+                <span>{contact.address}</span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone size={18} />
-                <span>082 505 3376</span>
+                <span>{contact.phone}</span>
               </li>
               <li className="flex items-center gap-3">
                 <Mail size={18} />
-                <span>secretary@hardingsecondary.co.za</span>
+                <span>{contact.email}</span>
               </li>
             </ul>
           </div>
@@ -49,8 +52,9 @@ export const Footer = () => {
           <div>
             <h4 className="text-lg font-bold mb-6 border-b border-white/20 pb-2">School Hours</h4>
             <ul className="space-y-3 text-green-100">
-              <li className="flex justify-between"><span>Mon - Fri:</span> <span>07:30 - 14:45</span></li>
-              <li className="flex justify-between"><span>Sat - Sun:</span> <span>Closed</span></li>
+              <li className="flex justify-between gap-3"><span>Mon - Thu:</span> <span>{contact.monThu}</span></li>
+              <li className="flex justify-between gap-3"><span>Friday:</span> <span>{contact.friday}</span></li>
+              <li className="flex justify-between gap-3"><span>Sat - Sun:</span> <span>{contact.weekend}</span></li>
             </ul>
             <div className="mt-6 pt-4 border-t border-white/10">
               <p className="text-sm text-green-100">EMIS: 500 153846 | Quintile 4 (Fee Paying)</p>

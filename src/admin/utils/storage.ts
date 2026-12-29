@@ -72,6 +72,49 @@ export interface PolicyInfo {
   sections: { title: string; content: string[] }[];
 }
 
+export interface AdmissionsInfo {
+  headline: string;
+  introduction: string;
+  openDate: string;
+  closeDate: string;
+  officeInstructions: string;
+  ageLimits: { grade: string; age: number }[];
+  requiredDocuments: string[];
+}
+
+export interface SiteContentInfo {
+  heroCaptions: string[];
+  home: {
+    admissionsTitle: string;
+    admissionsBody: string;
+    feesTitle: string;
+    feesBody: string;
+    stats: { label: string; value: string }[];
+    vision: string;
+    mission: string;
+    values: string[];
+  };
+  admissions: {
+    year: string;
+    gradeSummary: string;
+    openDate: string;
+    closeDate: string;
+    applicationNote: string;
+    requiredDocuments: string[];
+    maximumAges: { grade: string; age: string }[];
+  };
+  payments: {
+    bankName: string;
+    branchCode: string;
+    schoolAccountHolder: string;
+    schoolAccountNumber: string;
+    hostelAccountHolder: string;
+    hostelAccountNumber: string;
+    reference: string;
+    steps: string[];
+  };
+}
+
 export interface AchieverEntry {
   id: string;
   name: string;
@@ -251,6 +294,95 @@ export const setAbout = (info: AboutInfo) => setObject('admin_about', info);
 
 export const getPolicy = () => getObject<PolicyInfo>('admin_policy', defaultPolicy);
 export const setPolicy = (info: PolicyInfo) => setObject('admin_policy', info);
+
+const defaultAdmissions: AdmissionsInfo = {
+  headline: 'Applications for the 2027 Academic Year',
+  introduction: 'Harding Secondary School accepts applications for Grade 8. Applications for Grades 9 and 10 will be considered where space is available.',
+  openDate: '1 April',
+  closeDate: '30 September',
+  officeInstructions: 'Application forms must be collected from, and returned in hard copy to, the school office. Incomplete applications will not be processed.',
+  ageLimits: [
+    { grade: 'Grade 8', age: 14 },
+    { grade: 'Grade 9', age: 15 },
+    { grade: 'Grade 10', age: 16 },
+    { grade: 'Grade 11', age: 17 },
+    { grade: 'Grade 12', age: 18 },
+  ],
+  requiredDocuments: [
+    'Learner portfolio from previous school',
+    'Previous school report, including transfer letter',
+    'Conduct record',
+    'Medical history / health form',
+    'Proof of residence',
+    'Salary advice of both parents',
+    "Three months' bank statements",
+    'Unabridged birth certificate(s)',
+  ],
+};
+export const getAdmissions = () => getObject<AdmissionsInfo>('admin_admissions', defaultAdmissions);
+export const setAdmissions = (info: AdmissionsInfo) => setObject('admin_admissions', info);
+
+const defaultSiteContent: SiteContentInfo = {
+  heroCaptions: [
+    'Excellence in Education',
+    'Empowering Students',
+    'Nurturing Future Leaders',
+    'Building Brighter Futures',
+    'Harding Secondary Pride',
+  ],
+  home: {
+    admissionsTitle: '2027 Admissions Open',
+    admissionsBody: 'Applications for Grade 8 in 2027 are open from 1 April to 30 September. Visit the Admissions page for requirements.',
+    feesTitle: 'School Fees & Payments',
+    feesBody: 'Generate an invoice or record proof of payment through the secure school payment portal.',
+    stats: [
+      { label: 'Academic Excellence', value: '98%' },
+      { label: 'Learners Empowered', value: '1,200+' },
+      { label: 'Years of Service', value: '55+' },
+    ],
+    vision: 'To be a leading school in developing responsible, confident and successful citizens.',
+    mission: 'To provide quality education in a disciplined, caring environment that promotes lifelong learning and community service.',
+    values: ['Integrity', 'Respect', 'Excellence', 'Responsibility', 'Ubuntu'],
+  },
+  admissions: {
+    year: '2027',
+    gradeSummary: 'Grade 8 is open. Grade 9 and 10 applications may be considered if places are available.',
+    openDate: '1 April',
+    closeDate: '30 September',
+    applicationNote: 'Applications must be submitted in person at the school office.',
+    requiredDocuments: [
+      'Certified copy of birth certificate',
+      'Certified copy of latest report',
+      'Certified copies of parent or guardian ID',
+      'Proof of residence',
+      'Transfer letter, where applicable',
+    ],
+    maximumAges: [
+      { grade: 'Grade 8', age: '14' },
+      { grade: 'Grade 9', age: '15' },
+      { grade: 'Grade 10', age: '16' },
+      { grade: 'Grade 11', age: '17' },
+      { grade: 'Grade 12', age: '18' },
+    ],
+  },
+  payments: {
+    bankName: 'Standard Bank',
+    branchCode: '050826',
+    schoolAccountHolder: 'Harding Secondary School',
+    schoolAccountNumber: '000000000',
+    hostelAccountHolder: 'Harding Secondary School Hostel',
+    hostelAccountNumber: '000000000',
+    reference: 'Learner surname and admission number',
+    steps: [
+      'Select the correct school or hostel account.',
+      'Use the learner surname and admission number as reference.',
+      'Upload proof of payment after completing the transfer.',
+    ],
+  },
+};
+
+export const getSiteContent = () => getObject<SiteContentInfo>('admin_site_content', defaultSiteContent);
+export const setSiteContent = (info: SiteContentInfo) => setObject('admin_site_content', info);
 
 // Academic Activities
 const defaultAcademic: Activity[] = [

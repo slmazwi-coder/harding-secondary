@@ -1,15 +1,19 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MessageSquare, X, Send, Bot, User } from 'lucide-react';
+import { getContact, getSiteContent } from '../admin/utils/storage';
 
-const faqs = [
+const getFaqs = () => {
+  const content = getSiteContent();
+  const contact = getContact();
+  return [
   { 
     keywords: ['fee', 'price', 'cost', 'money', 'paying'], 
-    answer: 'School fees for 2026 are R3 000 per annum with a registration fee of R1 500 payable before 31 December 2025. Hostel fees are R3 000 per month. Visit the "School Fees" page for banking details.' 
+    answer: `${content.home.feesBody} Visit the School Fees page for current banking details.`,
   },
   { 
     keywords: ['admission', 'apply', 'enrol', 'register'], 
-    answer: 'Applications for Grade 8 are accepted from 1 April to 30 September each year (Grades 9 and 10 will be considered). Online applications are not available — collect a hard-copy application form from the school office at 1 Kirk Street. See the "Admissions" page for age limits and the documents you need to bring.' 
+    answer: `Applications for ${content.admissions.year} open ${content.admissions.openDate} and close ${content.admissions.closeDate}. ${content.admissions.gradeSummary} ${content.admissions.applicationNote} Contact the school office at ${contact.address}.`,
   },
   { 
     keywords: ['holiday', 'calendar', 'term', 'closed', 'break', 'reopen', 'agm'], 
@@ -17,7 +21,7 @@ const faqs = [
   },
   { 
     keywords: ['contact', 'phone', 'call', 'email', 'address', 'hours', 'open'], 
-    answer: 'You can reach us at 082 505 3376 or email secretary@hardingsecondary.co.za. We are located at 1 Kirk Street, Harding, 4680. The school day runs Monday to Friday, 07:30 to 14:45.' 
+    answer: `You can reach us at ${contact.phone} or email ${contact.email}. We are located at ${contact.address}. Hours: Mon-Thu ${contact.monThu}; Friday ${contact.friday}; weekends ${contact.weekend}.`,
   },
   { 
     keywords: ['principal', 'laurence', 'staff', 'deputy', 'teacher'], 
@@ -43,7 +47,8 @@ const faqs = [
     keywords: ['hostel', 'boarding', 'accommodation'], 
     answer: 'The school offers hostel accommodation for both boys and girls in a supervised, structured environment. Contact the office at 082 505 3376 for hostel enquiries.' 
   }
-];
+  ];
+};
 
 export const Chatbot = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -69,7 +74,7 @@ export const Chatbot = () => {
     // Simple matching
     setTimeout(() => {
       const lowerInput = input.toLowerCase();
-      const match = faqs.find(f => f.keywords.some(k => lowerInput.includes(k)));
+      const match = getFaqs().find(f => f.keywords.some(k => lowerInput.includes(k)));
       
       const botResponse = match 
         ? match.answer 
