@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { getSiteContent } from '../admin/utils/storage';
+import { getSiteContent, refreshSiteContent } from '../admin/utils/storage';
 
 const slides = [
   { url: '/Hero/hero1.jpg', caption: 'Excellence in Education' },
@@ -16,6 +16,11 @@ const ACCENT = '#F5C518';
 
 export const Hero = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [content, setContent] = useState(getSiteContent());
+
+  useEffect(() => {
+    refreshSiteContent().then(setContent).catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -27,7 +32,7 @@ export const Hero = () => {
   const next = () => setCurrentIndex((prev) => (prev + 1) % slides.length);
   const prev = () => setCurrentIndex((prev) => (prev - 1 + slides.length) % slides.length);
 
-  const slide = { ...slides[currentIndex], caption: getSiteContent().heroCaptions[currentIndex] || slides[currentIndex].caption };
+  const slide = { ...slides[currentIndex], caption: content.heroCaptions[currentIndex] || slides[currentIndex].caption };
 
   return (
     <div className="relative h-[650px] w-full overflow-hidden bg-black">

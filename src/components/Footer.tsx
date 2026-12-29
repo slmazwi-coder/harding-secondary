@@ -1,10 +1,14 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, Facebook } from 'lucide-react';
-import { getContact } from '../admin/utils/storage';
+import { getContact, refreshSharedData } from '../admin/utils/storage';
 
 export const Footer = () => {
-  const contact = getContact();
+  const [contact, setContact] = useState(getContact());
+
+  useEffect(() => {
+    refreshSharedData('admin_contact').then(() => setContact(getContact()));
+  }, []);
 
   return (
     <footer className="bg-school-primary text-white pt-16 pb-8">

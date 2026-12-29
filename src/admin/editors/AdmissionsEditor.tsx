@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
-import { getAdmissions, setAdmissions, type AdmissionsInfo } from '../utils/storage';
+import { getAdmissions, refreshSharedData, setAdmissions, type AdmissionsInfo } from '../utils/storage';
 
 export const AdmissionsEditor = () => {
   const [data, setData] = useState<AdmissionsInfo>(getAdmissions());
   const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    refreshSharedData('admin_admissions').then(() => setData(getAdmissions()));
+  }, []);
 
   const save = () => {
     setAdmissions(data);
@@ -36,7 +40,7 @@ export const AdmissionsEditor = () => {
             <Save size={17} /> {saved ? 'Saved' : 'Save changes'}
           </button>
           <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-400">
-            <ShieldCheck size={12} className="text-green-500" /> Browser-local save
+            <ShieldCheck size={12} className="text-green-500" /> Shared publishing active
           </span>
         </div>
       </div>

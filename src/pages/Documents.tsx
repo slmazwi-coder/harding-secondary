@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { FileText, Download, Search, Folder } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { getDocuments, type DocumentItem } from '../admin/utils/storage';
+import { getDocuments, refreshSharedData, type DocumentItem } from '../admin/utils/storage';
 
 const categories = ['Study Materials', 'Assignments', 'Timetables', 'School Calendar', 'Policies', 'General'];
 
@@ -12,7 +12,7 @@ export const Documents = () => {
   const [allDocs, setAllDocs] = useState<DocumentItem[]>(getDocuments());
 
   useEffect(() => {
-    setAllDocs(getDocuments());
+    refreshSharedData('admin_documents').then(() => setAllDocs(getDocuments()));
   }, []);
 
   const handleDownload = (doc: DocumentItem) => {

@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Phone, Mail, MapPin, Clock, Send } from 'lucide-react';
-import { getContact, type ContactInfo } from '../admin/utils/storage';
+import { getContact, refreshSharedData, type ContactInfo } from '../admin/utils/storage';
 
 export const Contact = () => {
   const [info, setInfo] = useState<ContactInfo>(getContact());
 
   useEffect(() => {
-    setInfo(getContact());
+    refreshSharedData('admin_contact').then(() => setInfo(getContact()));
   }, []);
   return (
     <div className="py-16 bg-white">

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MessageSquare, X, Send, Bot, User } from 'lucide-react';
-import { getContact, getSiteContent } from '../admin/utils/storage';
+import { getContact, getSiteContent, refreshSharedData, refreshSiteContent } from '../admin/utils/storage';
 
 const getFaqs = () => {
   const content = getSiteContent();
@@ -57,6 +57,11 @@ export const Chatbot = () => {
   ]);
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    refreshSiteContent();
+    refreshSharedData('admin_contact');
+  }, []);
 
   useEffect(() => {
     if (scrollRef.current) {

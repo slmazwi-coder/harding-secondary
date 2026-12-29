@@ -1,4 +1,6 @@
-// Storage utility — localStorage wrapper (swap with Supabase later)
+// Storage utility — localStorage fallback plus shared Supabase content
+
+import { getSupabaseClient, isSupabaseConfigured } from './auth';
 
 // ── Cache-buster: if stored data version doesn't match, clear stale school data ──
 const SCHOOL_DATA_VERSION = 'harding-v6';
@@ -150,8 +152,43 @@ function getItems<T>(key: string): T[] {
   }
 }
 
+async function publishSharedData<T>(key: string, value: T): Promise<void> {
+  if (!isSupabaseConfigured()) return;
+
+  try {
+    const supabase = getSupabaseClient();
+    const { error } = await supabase
+      .from('website_data')
+      .upsert({ key, content: value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+    if (error) throw error;
+  } catch (error) {
+    console.warn(`Unable to publish shared data for ${key}:`, error);
+  }
+}
+
+export async function refreshSharedData(key: string): Promise<void> {
+  if (!isSupabaseConfigured()) return;
+
+  try {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .from('website_data')
+      .select('content')
+      .eq('key', key)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (data?.content !== undefined) {
+      localStorage.setItem(key, JSON.stringify(data.content));
+    }
+  } catch (error) {
+    console.warn(`Unable to load shared data for ${key}:`, error);
+  }
+}
+
 function setItems<T>(key: string, items: T[]): void {
   localStorage.setItem(key, JSON.stringify(items));
+  void publishSharedData(key, items);
 }
 
 function getObject<T>(key: string, fallback: T): T {
@@ -165,6 +202,7 @@ function getObject<T>(key: string, fallback: T): T {
 
 function setObject<T>(key: string, obj: T): void {
   localStorage.setItem(key, JSON.stringify(obj));
+  void publishSharedData(key, obj);
 }
 
 export function generateId(): string {
@@ -382,7 +420,44 @@ const defaultSiteContent: SiteContentInfo = {
 };
 
 export const getSiteContent = () => getObject<SiteContentInfo>('admin_site_content', defaultSiteContent);
-export const setSiteContent = (info: SiteContentInfo) => setObject('admin_site_content', info);
+
+export const refreshSiteContent = async (): Promise<SiteContentInfo> => {
+  if (!isSupabaseConfigured()) return getSiteContent();
+
+  try {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .from('website_content')
+      .select('content')
+      .eq('id', 'main')
+      .maybeSingle();
+
+    if (error) throw error;
+    if (data?.content) {
+      setObject('admin_site_content', data.content as SiteContentInfo);
+      return data.content as SiteContentInfo;
+    }
+  } catch (error) {
+    console.warn('Unable to load shared website content:', error);
+  }
+
+  return getSiteContent();
+};
+
+export const setSiteContent = async (info: SiteContentInfo): Promise<void> => {
+  setObject('admin_site_content', info);
+
+  if (!isSupabaseConfigured()) {
+    throw new Error('Shared publishing is not configured.');
+  }
+
+  const supabase = getSupabaseClient();
+  const { error } = await supabase
+    .from('website_content')
+    .upsert({ id: 'main', content: info, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+
+  if (error) throw error;
+};
 
 // Academic Activities
 const defaultAcademic: Activity[] = [

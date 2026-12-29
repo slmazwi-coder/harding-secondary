@@ -1,17 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Trophy, Star, Dumbbell, Shield, Medal } from 'lucide-react';
-import { getSports, type Sport } from '../admin/utils/storage';
+import { getSports, refreshSharedData, type Sport } from '../admin/utils/storage';
 
 export const Sports = () => {
   const [sports, setSports] = useState<Sport[]>(getSports());
   const [activeSport, setActiveSport] = useState<string>(sports[0]?.id || '');
 
   useEffect(() => {
-    setSports(getSports());
-    if (sports.length > 0 && !activeSport) {
-      setActiveSport(sports[0].id);
-    }
+    refreshSharedData('admin_sports').then(() => {
+      const refreshed = getSports();
+      setSports(refreshed);
+      if (refreshed.length > 0 && !activeSport) {
+        setActiveSport(refreshed[0].id);
+      }
+    });
   }, []);
 
   const currentSport = sports.find(s => s.id === activeSport);

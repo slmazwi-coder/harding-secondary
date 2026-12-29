@@ -51,7 +51,7 @@ export const AdminLayout = () => {
   return (
     <div className="min-h-screen bg-gray-900 text-white">
       <div className="border-b border-amber-500/20 bg-amber-500/10 px-4 py-1.5 text-center text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">
-        Staff workspace <span className="mx-2 text-amber-500">/</span> Content saves in this browser
+        Staff workspace <span className="mx-2 text-amber-500">/</span> Shared website publishing
       </div>
       <div className="lg:flex">
         <aside className="hidden min-h-[calc(100vh-30px)] w-64 shrink-0 flex-col border-r border-gray-700 bg-gray-800 lg:flex">

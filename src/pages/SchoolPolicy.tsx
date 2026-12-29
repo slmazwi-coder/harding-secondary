@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Shield, BookOpen, Clock, AlertCircle } from 'lucide-react';
-import { getPolicy, type PolicyInfo } from '../admin/utils/storage';
+import { getPolicy, refreshSharedData, type PolicyInfo } from '../admin/utils/storage';
 
 const sectionIcons: Record<string, any> = {
   'Code of Conduct': Shield,
@@ -13,7 +13,7 @@ export const SchoolPolicy = () => {
   const [data, setData] = useState<PolicyInfo>(getPolicy());
 
   useEffect(() => {
-    setData(getPolicy());
+    refreshSharedData('admin_policy').then(() => setData(getPolicy()));
   }, []);
 
   return (

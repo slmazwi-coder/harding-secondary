@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Image as ImageIcon } from 'lucide-react';
-import { getAbout, type AboutInfo } from '../admin/utils/storage';
+import { getAbout, refreshSharedData, type AboutInfo } from '../admin/utils/storage';
 
 const ACCENT = '#F5C518';
 
@@ -14,7 +14,7 @@ export const About = () => {
   const principalImageUrl = '/assets/staff/principal.jpg?v=2';
 
   useEffect(() => {
-    setData(getAbout());
+    refreshSharedData('admin_about').then(() => setData(getAbout()));
   }, []);
 
   return (

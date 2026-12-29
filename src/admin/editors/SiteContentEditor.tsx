@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Loader2, Save, ShieldCheck } from 'lucide-react';
-import { getSiteContent, setSiteContent, type SiteContentInfo } from '../utils/storage';
+import { getSiteContent, refreshSiteContent, setSiteContent, type SiteContentInfo } from '../utils/storage';
 import { runFullDefenseScan } from '../utils/defense';
 
 const fieldClass = 'w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white';
@@ -47,6 +47,11 @@ export const SiteContentEditor = () => {
   const [data, setData] = useState<SiteContentInfo>(getSiteContent());
   const [saved, setSaved] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
+  const [saveError, setSaveError] = useState('');
+
+  useEffect(() => {
+    refreshSiteContent().then(setData).catch(() => undefined);
+  }, []);
 
   const save = async () => {
     setIsScanning(true);
@@ -56,9 +61,14 @@ export const SiteContentEditor = () => {
       alert(`Content check blocked this change: ${result.reason}`);
       return;
     }
-    setSiteContent(data);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    setSaveError('');
+    try {
+      await setSiteContent(data);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Unable to publish this update.');
+    }
   };
 
   const updateHome = (key: keyof SiteContentInfo['home'], value: string | string[] | SiteContentInfo['home']['stats']) => {
@@ -80,7 +90,7 @@ export const SiteContentEditor = () => {
         <div>
           <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-emerald-400">Website content</p>
           <h1 className="text-2xl font-bold text-white">Home, Admissions &amp; Payments</h1>
-          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-amber-100/75">Edits are saved in this browser. Shared publishing for all website visitors is not configured yet.</p>
+          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-amber-100/75">Publish updates that visitors see on every device.</p>
         </div>
         <div className="flex flex-col items-end gap-2">
           <button onClick={save} disabled={isScanning} className="flex items-center gap-2 rounded-lg bg-school-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-50">
@@ -89,6 +99,8 @@ export const SiteContentEditor = () => {
           <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400"><ShieldCheck size={12} className="text-emerald-400" /> Content check active</span>
         </div>
       </div>
+
+      {saveError && <p role="alert" className="rounded-lg border border-red-700 bg-red-950/40 px-4 py-3 text-sm text-red-300">{saveError}</p>}
 
       <section className={panelClass}>
         <h2 className={headingClass}>Home page</h2>

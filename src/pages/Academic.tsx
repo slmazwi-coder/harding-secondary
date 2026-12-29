@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Music, BookOpen, GraduationCap, CheckCircle2, Layers, Sparkles } from 'lucide-react';
-import { getAcademicActivities, subjectStreams, type Activity, type SubjectStream } from '../admin/utils/storage';
+import { getAcademicActivities, refreshSharedData, subjectStreams, type Activity, type SubjectStream } from '../admin/utils/storage';
 
 const SectionHeading: React.FC<{ icon: React.ReactNode; title: string; subtitle?: string }> = ({ icon, title, subtitle }) => (
   <div className="text-center mb-10">
@@ -81,7 +81,7 @@ export const Academic = () => {
   const [activities, setActivities] = useState<Activity[]>(getAcademicActivities());
 
   useEffect(() => {
-    setActivities(getAcademicActivities());
+    refreshSharedData('admin_academic').then(() => setActivities(getAcademicActivities()));
   }, []);
 
   const subjects = activities.filter(a => a.category !== 'Culture');

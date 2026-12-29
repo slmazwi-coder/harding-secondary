@@ -2,14 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, CheckCircle, AlertCircle, FileText, MapPin, Phone, Mail } from 'lucide-react';
-import { getAdmissions, getContact, type AdmissionsInfo } from '../admin/utils/storage';
+import { getAdmissions, getContact, refreshSharedData, type AdmissionsInfo } from '../admin/utils/storage';
 
 export const Admissions = () => {
   const [data, setData] = useState<AdmissionsInfo>(getAdmissions());
-  const contact = getContact();
+  const [contact, setContact] = useState(getContact());
 
   useEffect(() => {
-    setData(getAdmissions());
+    refreshSharedData('admin_admissions').then(() => setData(getAdmissions()));
+    refreshSharedData('admin_contact').then(() => setContact(getContact()));
   }, []);
 
   return (

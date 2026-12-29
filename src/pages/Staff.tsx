@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { User } from 'lucide-react';
-import { getStaff, type StaffMember } from '../admin/utils/storage';
+import { getStaff, refreshSharedData, type StaffMember } from '../admin/utils/storage';
 
 const PRIMARY = '#0B7C5C';
 const ACCENT = '#F5C518';
@@ -83,7 +83,7 @@ export const Staff = () => {
   const [activeCategory, setActiveCategory] = useState('School Management');
 
   useEffect(() => {
-    setStaffData(getStaff());
+    refreshSharedData('admin_staff').then(() => setStaffData(getStaff()));
   }, []);
 
   const filtered = useMemo(() => {

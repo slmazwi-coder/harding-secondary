@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Award, TrendingUp, Users, Megaphone, ArrowRight } from 'lucide-react';
-import { getSiteContent } from '../admin/utils/storage';
+import { getSiteContent, refreshSiteContent } from '../admin/utils/storage';
 
 export const Home = () => {
   const [content, setContent] = useState(getSiteContent());
 
-  useEffect(() => setContent(getSiteContent()), []);
+  useEffect(() => {
+    refreshSiteContent().then(setContent).catch(() => undefined);
+  }, []);
 
   const statIcons = [TrendingUp, Users, Award];
 

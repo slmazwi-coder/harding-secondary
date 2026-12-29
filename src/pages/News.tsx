@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Bell, Calendar, Info, Megaphone, ArrowRight } from 'lucide-react';
-import { getNews, getSiteContent, type NewsItem } from '../admin/utils/storage';
+import { getNews, getSiteContent, refreshSharedData, type NewsItem } from '../admin/utils/storage';
 
 const PRIMARY = '#0B7C5C';
 const ACCENT = '#F5C518';
@@ -10,7 +10,7 @@ export const News = () => {
   const content = getSiteContent();
 
   useEffect(() => {
-    setNotices(getNews());
+    refreshSharedData('admin_news').then(() => setNotices(getNews()));
   }, []);
 
   return (
