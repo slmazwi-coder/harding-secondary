@@ -86,6 +86,7 @@ export interface AdmissionsInfo {
 
 export interface SiteContentInfo {
   heroCaptions: string[];
+  heroImages: string[];
   home: {
     admissionsTitle: string;
     admissionsBody: string;
@@ -361,6 +362,7 @@ export const getAdmissions = () => getObject<AdmissionsInfo>('admin_admissions',
 export const setAdmissions = (info: AdmissionsInfo) => setObject('admin_admissions', info);
 
 const defaultSiteContent: SiteContentInfo = {
+  heroImages: ['/Hero/hero1.jpg', '/Hero/hero2.jpg', '/Hero/hero3.jpg', '/Hero/hero4.jpg', '/Hero/hero5.jpg'],
   heroCaptions: [
     'Excellence in Education',
     'Empowering Students',
@@ -419,7 +421,17 @@ const defaultSiteContent: SiteContentInfo = {
   },
 };
 
-export const getSiteContent = () => getObject<SiteContentInfo>('admin_site_content', defaultSiteContent);
+export const getSiteContent = (): SiteContentInfo => {
+  const stored = getObject<SiteContentInfo | null>('admin_site_content', null);
+  if (!stored) return defaultSiteContent;
+  return {
+    ...defaultSiteContent,
+    ...stored,
+    heroImages: stored.heroImages?.length === 5
+      ? stored.heroImages
+      : defaultSiteContent.heroImages,
+  };
+};
 
 export const refreshSiteContent = async (): Promise<SiteContentInfo> => {
   if (!isSupabaseConfigured()) return getSiteContent();
@@ -442,6 +454,25 @@ export const refreshSiteContent = async (): Promise<SiteContentInfo> => {
   }
 
   return getSiteContent();
+};
+
+export const uploadHeroImage = async (index: number, file: File): Promise<string> => {
+  if (!isSupabaseConfigured()) throw new Error('Shared publishing is not configured.');
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    throw new Error('Choose a JPG, PNG or WebP image.');
+  }
+  if (file.size > 8 * 1024 * 1024) throw new Error('Hero images must be 8 MB or smaller.');
+
+  const supabase = getSupabaseClient();
+  const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+  const path = `hero-${index + 1}-${Date.now()}.${extension}`;
+  const { error } = await supabase.storage
+    .from('website-assets')
+    .upload(path, file, { cacheControl: '3600', upsert: true, contentType: file.type });
+
+  if (error) throw error;
+  const { data } = supabase.storage.from('website-assets').getPublicUrl(path);
+  return data.publicUrl;
 };
 
 export const setSiteContent = async (info: SiteContentInfo): Promise<void> => {

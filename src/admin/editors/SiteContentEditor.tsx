@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Loader2, Save, ShieldCheck } from 'lucide-react';
-import { getSiteContent, refreshSiteContent, setSiteContent, type SiteContentInfo } from '../utils/storage';
+import { Loader2, Save, ShieldCheck, Upload, Trash2 } from 'lucide-react';
+import { getSiteContent, refreshSiteContent, setSiteContent, uploadHeroImage, type SiteContentInfo } from '../utils/storage';
 import { runFullDefenseScan } from '../utils/defense';
 
 const fieldClass = 'w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white';
@@ -48,6 +48,7 @@ export const SiteContentEditor = () => {
   const [saved, setSaved] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [uploadIndex, setUploadIndex] = useState<number | null>(null);
 
   useEffect(() => {
     refreshSiteContent().then(setData).catch(() => undefined);
@@ -77,6 +78,25 @@ export const SiteContentEditor = () => {
   const updateAdmissions = (key: keyof SiteContentInfo['admissions'], value: string | string[] | SiteContentInfo['admissions']['maximumAges']) => {
     setData(current => ({ ...current, admissions: { ...current.admissions, [key]: value } }));
   };
+  const handleHeroUpload = async (index: number, file: File | undefined) => {
+    if (!file) return;
+    setUploadIndex(index);
+    setSaveError('');
+    try {
+      const publicUrl = await uploadHeroImage(index, file);
+      setData(current => {
+        const heroImages = [...(current.heroImages || [])];
+        while (heroImages.length < 5) heroImages.push('');
+        heroImages[index] = publicUrl;
+        return { ...current, heroImages };
+      });
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Unable to upload the hero image.');
+    } finally {
+      setUploadIndex(null);
+    }
+  };
+
   const updatePayments = (key: keyof SiteContentInfo['payments'], value: string | string[]) => {
     setData(current => ({ ...current, payments: { ...current.payments, [key]: value } }));
   };
@@ -106,12 +126,35 @@ export const SiteContentEditor = () => {
         <h2 className={headingClass}>Home page</h2>
         <div className="grid gap-4 md:grid-cols-2">
           {data.heroCaptions.map((caption, index) => (
-            <div key={index}>
+            <div key={index} className="rounded-lg border border-gray-700 p-3">
+              <div className="mb-3 aspect-[16/9] overflow-hidden rounded-md bg-gray-900">
+                <img
+                  src={data.heroImages?.[index] || `/Hero/hero${index + 1}.jpg`}
+                  alt={`Hero image ${index + 1} preview`}
+                  className="h-full w-full object-cover"
+                />
+              </div>
               <Field label={`Hero image ${index + 1} caption`} value={caption} onChange={value => {
                 const captions = [...data.heroCaptions];
                 captions[index] = value;
                 setData(current => ({ ...current, heroCaptions: captions }));
               }} />
+              <div className="mt-3 flex flex-wrap gap-2">
+                <label className="flex cursor-pointer items-center gap-2 rounded-md border border-gray-600 px-3 py-2 text-xs font-semibold text-gray-200 hover:border-emerald-500">
+                  {uploadIndex === index ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
+                  {uploadIndex === index ? 'Uploading' : 'Replace image'}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={uploadIndex !== null} onChange={event => void handleHeroUpload(index, event.target.files?.[0])} />
+                </label>
+                {data.heroImages?.[index] && !data.heroImages[index].startsWith('/Hero/') && (
+                  <button type="button" onClick={() => setData(current => {
+                    const heroImages = [...(current.heroImages || [])];
+                    heroImages[index] = `/Hero/hero${index + 1}.jpg`;
+                    return { ...current, heroImages };
+                  })} className="flex items-center gap-2 rounded-md border border-gray-600 px-3 py-2 text-xs font-semibold text-gray-400 hover:border-red-500 hover:text-red-300">
+                    <Trash2 size={15} /> Use original
+                  </button>
+                )}
+              </div>
             </div>
           ))}
           <Field label="Admissions notice title" value={data.home.admissionsTitle} onChange={value => updateHome('admissionsTitle', value)} />

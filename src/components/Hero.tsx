@@ -32,7 +32,11 @@ export const Hero = () => {
   const next = () => setCurrentIndex((prev) => (prev + 1) % slides.length);
   const prev = () => setCurrentIndex((prev) => (prev - 1 + slides.length) % slides.length);
 
-  const slide = { ...slides[currentIndex], caption: content.heroCaptions[currentIndex] || slides[currentIndex].caption };
+  const slide = {
+    ...slides[currentIndex],
+    url: content.heroImages?.[currentIndex] || slides[currentIndex].url,
+    caption: content.heroCaptions?.[currentIndex] || slides[currentIndex].caption,
+  };
 
   return (
     <div className="relative h-[650px] w-full overflow-hidden bg-black">
